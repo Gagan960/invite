@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>A little New Year question</title>
+<style>
+:root{--ink:#492d3a;--muted:#826a76;--rose:#c94f70;--dark:#9e3555;--blush:#f9e4e6}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100svh;padding:16px;display:grid;place-items:center;overflow-x:hidden;background:radial-gradient(circle at 10% 10%,#ffd6df,transparent 35%),radial-gradient(circle at 90% 90%,#ffe3d1,transparent 35%),#fff3f3;color:var(--ink);font-family:"Trebuchet MS","Segoe UI",sans-serif;text-align:center}
+.card{width:min(100%,560px);padding:24px;border-radius:30px;background:#fffdfb;border:2px solid #f1d3da;box-shadow:0 22px 60px #6f3d4c22}
+.top{display:flex;justify-content:space-between;align-items:center;min-height:34px}
+.top span{width:80px;color:var(--muted);font-size:.8rem}
+#hearts{width:auto;font-size:.9rem;letter-spacing:4px}
+#back{width:80px;border:1px solid #eed9d8;border-radius:99px;background:none;padding:6px;color:var(--muted);cursor:pointer}
+#slide.in{animation:arrive .4s ease both}
+.photo{width:150px;height:170px;margin:12px auto;padding:7px;border-radius:90px 90px 22px 22px;background:#fff;box-shadow:0 10px 24px #6f3d4c22;transform:rotate(-2deg)}
+.photo img,.photo b{width:100%;height:100%;object-fit:cover;border-radius:82px 82px 16px 16px}
+.photo b{display:grid;place-items:center;background:var(--blush);font-size:3rem;color:var(--dark)}
+.face{display:inline-block;font-size:76px;line-height:1.3;animation:bob 2s ease-in-out infinite}
+h1{font:400 clamp(1.9rem,7vw,2.9rem)/1.1 Georgia,serif;margin:8px 0 12px}
+p{line-height:1.65;color:var(--muted)}
+.memory{max-height:38vh;overflow-y:auto;text-align:left;padding:4px 16px;border-left:3px solid #d995a6;background:#fff5f4;border-radius:0 14px 14px 0;font-size:.95rem}
+.actions{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:center;margin-top:20px}
+.btn{font-family:inherit;font-size:1rem;font-weight:700;min-height:48px;padding:12px 22px;border:2px solid var(--rose);border-radius:99px;background:var(--rose);color:#fff;cursor:pointer;touch-action:manipulation;transition:transform .2s}
+.btn.soft{background:#fff;color:var(--ink);border-color:#eed9d8}
+#no{user-select:none;touch-action:none}
+#no.run{position:fixed;z-index:5;white-space:nowrap;transition:left .2s,top .2s;box-shadow:0 8px 20px #6f3d4c33}
+.confetti{position:fixed;top:-40px;font-size:24px;pointer-events:none;animation:fall 4s linear forwards}
+@keyframes arrive{from{opacity:0;transform:translateY(12px)}}
+@keyframes bob{50%{transform:translateY(-9px) rotate(6deg)}}
+@keyframes fall{to{transform:translateY(112vh) rotate(540deg)}}
+@media(prefers-reduced-motion:reduce){.face,#slide.in{animation:none}}
+</style>
+</head>
+<body>
+<main class="card">
+  <div class="top">
+    <button id="back" type="button">← Back</button>
+    <span id="hearts"></span>
+    <span id="step"></span>
+  </div>
+  <section id="slide" aria-live="polite"></section>
+</main>
+
+<script>
+// Edit this part to personalize
+const CONFIG = {
+  her: "divyanshi",
+  me: "gagan",
+  nickname: "cutie",
+  photo: "divyanshi.jpeg",
+  dates: ["31st 🎆", "1st 🥂"],
+  dayAnswers: [
+    {label:"A good one 😊", face:"🥳", reply:"Yay, I’m glad! I hope I get to add one more happy little moment to it. 💛"},
+    {label:"A tiring one 🥺", face:"🤗", reply:"Then you deserve a soft hug and absolutely no pressure. I’m right here, cutie. 🫂"},
+    {label:"A bit of everything 🌦️", face:"😌", reply:"Those days can be a lot. I’m glad you made it through, and I’m sending you a little extra love. ❤️"}
+  ],
+  noLines: ["No 🙃","Are you sure? 🥺","Nice try 😜","Too slow! 🏃","Think again 😢","Please? 🥹","Just pick a date 💕"],
+  sadFaces: ["🥺","😢","😭","💔","🥹"],
+  memory: [
+    "Mujhe aaj bhi woh din bilkul yaad hai, jab hum dono ne raat ko ek doosre se apni feelings confess ki thi aur uske agle din jab main cabin mein aaya tha. Jaise hi maine cabin ka door open kiya, maine tujhe wahan red kurti mein, open hair ke saath baithe hue dekha. I swear, tu itni pyaari lag rahi thi. Tujhe dekhte hi mere muh se nikla tha, \"Hey cutie!\" 😂❤️ Aur mujhe aaj bhi woh moment bilkul yaad hai.",
+    "Usi din jab maine tujhe bahar bulaya tha, mujhe yaad hai maine teri jhoothi chai bhi pi thi. Pata nahi kyun, but aaj sochta hoon toh woh chhoti-chhoti cheezein bhi kitni special lagti hain.",
+    "Aur jab hum pehli baar cabin mein akele the, tab jab tu mere paas aayi thi na, meri heartbeat pata nahi kyun ekdum bahut fast ho gayi thi. Aisa lag raha tha jaise dil apni hi speed se bhaag raha ho. Aur mujhe lagta hai teri heartbeat bhi kuch aisi hi thi. Shayad hum dono nervous the, shayad dono ke andar same butterflies thi, but trust me, woh feeling main kabhi nahi bhool sakta.",
+    "Phir jab maine tujhe bahar bulaya tha, tab maine pehli baar tere cheeks par kiss kiya tha. ❤️ Pata nahi tujhe kitna yaad hai woh moment, but mere liye woh bahut special tha. Kabhi-kabhi mann karta hai ki time ko wahi rok doon aur un saare moments ko ek baar phir se jee loon.",
+    "Aur ek baat bolun? Jitna zyada time main tere saath spend kar raha hoon na, utna hi zyada tere saath attach hota ja raha hoon. Ab toh teri chhoti-chhoti baatein, teri smile, tera mere paas aana, tere saath bitaya hua har little moment mere liye bahut special ban gaya hai.",
+    "Pata hi nahi chala kab ye sab itna acha lagne laga. Bas itna pata hai ki ab tere saath rehna, tujhse baatein karna aur tere saath naye-naye memories banana meri favourite feeling ban gayi hai.",
+    "I just want ki hum aise hi saath rahein, aise hi ek doosre ke saath chhoti-chhoti khushiyan share karein aur main har din tujhe thoda aur pyaar karta rahun. Aur hn, roj roj nhi but kabhi kabhi thodi ladai bhi karte rahe kyoki uske bina maza nhi h. Aur haan, woh confession ke agle din wala red kurti moment mere dil mein hamesha special rahega, meri cutie. ❤️🫂"
+  ]
+};
+
+const $ = id => document.getElementById(id);
+const slide = $("slide");
+let page = 0, answer = null, date = "", no = null, dodges = 0;
+
+const face = f => `<div class="face" id="face">${f}</div>`;
+const photo = () => `<div class="photo"><img src="${CONFIG.photo}" alt="${CONFIG.her}" onerror="this.outerHTML='<b>💖</b>'"></div>`;
+
+function btn(label, action, soft) {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = soft ? "btn soft" : "btn";
+  b.textContent = label;
+  if (action) b.onclick = action;
+  $("actions").appendChild(b);
+  return b;
+}
+
+function go(n) { page = n; render(); }
+
+function render() {
+  if (no) no.remove();
+  no = null; dodges = 0;
+  const views = [
+    () => `${photo()}${face("🐰")}<h1>Hey, ${CONFIG.nickname}!</h1><p>I made a little something for you, ${CONFIG.her}. Take your time, this is just for us. ❤️</p>`,
+    () => answer
+      ? `${face(answer.face)}<h1>Aww, ${CONFIG.nickname} 💕</h1><p>${answer.reply}</p>`
+      : `${face("🌸")}<h1>How was your day, ${CONFIG.nickname}?</h1><p>Pick the one that feels most like today.</p>`,
+    () => `${face("🌹")}<h1>That red kurti day ❤️</h1><div class="memory">${CONFIG.memory.map(t => `<p>${t}</p>`).join("")}</div>`,
+    () => `${face("🥺")}<h1>Would you like to celebrate New Year with me?</h1><p>Plan kuch nhi h jaisa tu bolti h, dekhi jayegi. Bas tum aur main, and whatever feels right. ❤️</p>`,
+    () => `${photo()}${face("🥳")}<h1>It’s a date, ${CONFIG.her}! 🥂</h1><p>You picked the ${date}! You just made my New Year. I’m so happy it’ll be with you. ❤️</p><p><i>With love, ${CONFIG.me} 💌</i></p>`
+  ];
+  slide.innerHTML = views[page]() + '<div class="actions" id="actions"></div>';
+  slide.classList.remove("in"); void slide.offsetWidth; slide.classList.add("in");
+  $("hearts").textContent = "❤️".repeat(page + 1) + "🤍".repeat(4 - page);
+  $("step").textContent = `${page + 1} of 5`;
+  $("back").style.visibility = page ? "visible" : "hidden";
+
+  if (page === 0) btn("Open your note 💌", () => go(1));
+  if (page === 1) {
+    if (answer) btn("Keep going 💕", () => go(2));
+    else CONFIG.dayAnswers.forEach(a => btn(a.label, () => { answer = a; render(); }, true));
+  }
+  if (page === 2) btn("Keep going 💕", () => go(3));
+  if (page === 3) {
+    CONFIG.dates.forEach(d => btn(d, () => { date = d; go(4); party(); }));
+    no = btn(CONFIG.noLines[0], null, true);
+    no.id = "no";
+    no.tabIndex = -1;
+    ["pointerenter", "pointerdown", "click"].forEach(type => no.addEventListener(type, dodge));
+    no.addEventListener("touchstart", dodge, {passive: false});
+  }
+}
+
+function dodge(event) {
+  event.preventDefault();
+  if (!no) return;
+  const point = event.touches ? event.touches[0] : event;
+  const start = no.getBoundingClientRect();
+  if (!no.classList.contains("run")) {
+    no.style.left = start.left + "px";
+    no.style.top = start.top + "px";
+    no.classList.add("run");
+    document.body.appendChild(no);
+  }
+  dodges++;
+  no.textContent = CONFIG.noLines[dodges % CONFIG.noLines.length];
+  $("face").textContent = CONFIG.sadFaces[dodges % CONFIG.sadFaces.length];
+  const w = no.offsetWidth, h = no.offsetHeight;
+  const maxX = document.documentElement.clientWidth - w - 24;
+  const maxY = innerHeight - h - 48;
+  const keep = $("actions").getBoundingClientRect();
+  let best = null, bestDistance = -1;
+  for (let i = 0; i < 80; i++) {
+    const x = 12 + Math.random() * maxX, y = 24 + Math.random() * maxY;
+    const covers = x < keep.right && x + w > keep.left && y < keep.bottom && y + h > keep.top;
+    const distance = Math.hypot(x + w / 2 - point.clientX, y + h / 2 - point.clientY);
+    if (!covers && distance > bestDistance) { best = [x, y]; bestDistance = distance; }
+    if (bestDistance > 260) break;
+  }
+  if (best) { no.style.left = best[0] + "px"; no.style.top = best[1] + "px"; }
+  const grow = 1 + Math.min(dodges, 6) * 0.02;
+  $("actions").querySelectorAll(".btn").forEach(b => b.style.transform = `scale(${grow})`);
+}
+
+function party() {
+  const icons = ["❤️", "✨", "🌸", "💕", "🎉", "🎆"];
+  for (let i = 0; i < 60; i++) {
+    const s = document.createElement("span");
+    s.className = "confetti";
+    s.textContent = icons[i % icons.length];
+    s.style.left = Math.random() * 95 + "vw";
+    s.style.animationDelay = Math.random() * 2 + "s";
+    document.body.appendChild(s);
+    setTimeout(() => s.remove(), 6500);
+  }
+}
+
+$("back").onclick = () => { if (page === 2) answer = null; go(page - 1); };
+render();
+</script>
+</body>
+</html>
